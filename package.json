@@ -1,0 +1,16 @@
+{
+  "name": "bank-manager",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces",
+    "dev:frontend": "npm run dev -w @bank-manager/frontend",
+    "dev:backend": "npm run dev -w @bank-manager/backend",
+    "build": "npm run build --workspaces",
+    "prisma:generate": "npm run prisma:generate -w @bank-manager/backend",
+    "prisma:migrate": "npm run prisma:migrate -w @bank-manager/backend"
+  }
+}

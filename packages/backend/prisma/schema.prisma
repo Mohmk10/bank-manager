@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL")
+}
+
+model Client {
+  id               String    @id @default(uuid())
+  prenom           String
+  nom              String
+  email            String    @unique
+  telephone        String
+  adresse          String?
+  deletedAt        DateTime?
+  dateCreation     DateTime  @default(now())
+  dateModification DateTime  @updatedAt
+  comptes          Compte[]
+
+  @@map("clients")
+}
+
+model Compte {
+  id               String        @id @default(uuid())
+  numeroCompte     String        @unique
+  clientId         String
+  client           Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  typeCompte       TypeCompte
+  solde            Float         @default(0)
+  joursBloquage    Int?
+  dateDeblocage    DateTime?
+  deletedAt        DateTime?
+  dateCreation     DateTime      @default(now())
+  dateModification DateTime      @updatedAt
+  transactions     Transaction[]
+
+  @@map("comptes")
+}
+
+model Transaction {
+  id            String            @id @default(uuid())
+  idTransaction String            @unique
+  compteId      String
+  compte        Compte            @relation(fields: [compteId], references: [id], onDelete: Cascade)
+  numeroCompte  String
+  type          TypeTransaction
+  montant       Float
+  description   String?
+  date          DateTime          @default(now())
+  statut        StatutTransaction @default(COMPLETE)
+
+  @@map("transactions")
+}
+
+enum TypeCompte {
+  EPARGNE
+  CHEQUE
+}
+
+enum TypeTransaction {
+  DEPOT
+  RETRAIT
+}
+
+enum StatutTransaction {
+  COMPLETE
+  EN_ATTENTE
+  ECHOUE
+}
